@@ -195,6 +195,20 @@ and aborts with `WinError 448 ... untrusted mount point`, which stops Slicer's
 SuperBuild at numpy. `platform.sh` drops every such entry at startup and logs
 each one it drops.
 
+## Windows PowerShell inside the build
+
+Some consumers' CMake steps spawn Windows PowerShell 5.1 (`powershell.exe`):
+SimpleITK's SuperBuild installs `uv` with `powershell -File uv_install.ps1`.
+Started from a PowerShell 7 parent (a `pixi shell`, a driver script) it
+inherits a `PSModulePath` that lists pwsh's module directories first, autoloads
+pwsh's copy of `Microsoft.PowerShell.Security` and fails with
+`The 'Get-ExecutionPolicy' command was found in the module ... but the module
+could not be loaded`. `platform.sh` resets `PSModulePath` to the Windows
+PowerShell system defaults at startup, so every build step's `powershell.exe`
+loads its own modules. (pixi hands the variable to the shell upper-cased, as
+`PSMODULEPATH`, and bash treats the two spellings as different variables; the
+reset removes both before exporting one.)
+
 ## OpenIGTLink and OpenIGTLinkIO are static
 
 OpenIGTLink's generated `igtlConfigure.h` defines `IGTLCommon_EXPORTS`

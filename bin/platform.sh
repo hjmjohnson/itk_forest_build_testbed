@@ -134,6 +134,26 @@ for p in os.environ["PATH"].split(os.pathsep):
 }
 if [ "${FOREST_OS}" = windows ]; then _forest_drop_untraversable_path; fi
 
+# Consumers' CMake steps spawn Windows PowerShell 5.1 (SimpleITK's SuperBuild
+# installs uv with `powershell -File uv_install.ps1`). Started under a
+# PowerShell 7 parent (a pixi shell, a driver script) it inherits a PSModulePath
+# that lists pwsh's module directories first, autoloads pwsh's copy of
+# Microsoft.PowerShell.Security and dies on duplicate type data: "The
+# 'Get-ExecutionPolicy' command was found in the module ... but the module could
+# not be loaded". Hand every build step the Windows PowerShell system defaults
+# instead; pwsh 7 inserts its own directories when it starts. pixi exports the
+# variable upper-cased (PSMODULEPATH), and bash keeps both spellings as distinct
+# variables, so drop both before exporting one: a child that gets two picks the
+# stale one.
+_forest_reset_psmodulepath(){
+  local sysroot="${SYSTEMROOT:-${SystemRoot:-C:\\Windows}}"
+  local pf="${ProgramFiles:-${PROGRAMFILES:-C:\\Program Files}}"
+  unset PSMODULEPATH PSModulePath
+  PSModulePath="${pf}\\WindowsPowerShell\\Modules;${sysroot}\\system32\\WindowsPowerShell\\v1.0\\Modules"
+  export PSModulePath
+}
+if [ "${FOREST_OS}" = windows ]; then _forest_reset_psmodulepath; fi
+
 # --- build artifacts -------------------------------------------------------
 #
 # "Verify by artifact, not exit code" needs the platform's real filenames.
