@@ -195,6 +195,17 @@ and aborts with `WinError 448 ... untrusted mount point`, which stops Slicer's
 SuperBuild at numpy. `platform.sh` drops every such entry at startup and logs
 each one it drops.
 
+## OpenIGTLink and OpenIGTLinkIO are static
+
+OpenIGTLink's generated `igtlConfigure.h` defines `IGTLCommon_EXPORTS`
+unconditionally on Windows, so every consumer compiles the `igtl::` classes as
+`dllexport`. A shared `igtlioConverter` that links the static OpenIGTLink then
+re-exports all of OpenIGTLink, and a static PlusLib executable that also pulls
+the static objects links every symbol twice (`LNK2005` in
+`vtkOpenIGTLinkTrackerTest`). The engine therefore builds OpenIGTLinkIO with
+`BUILD_SHARED_LIBS=OFF`, matching OpenIGTLink; PlusLib supports a static
+`igtlioConverter`.
+
 ## GitHub over ssh
 
 Several forest remotes are `git@github.com:` URLs. A node with no GitHub ssh

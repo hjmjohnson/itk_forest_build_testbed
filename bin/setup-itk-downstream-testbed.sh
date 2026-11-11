@@ -1800,9 +1800,15 @@ json.dump(d, open(sys.argv[2],"w", encoding="utf-8"), indent=2, sort_keys=True)'
     OpenIGTLinkIO) local _vtk _oi; _vtk="$(vtk_dir)"; _oi="$(openigtlink_dir)"
                  [ -n "${_vtk}" ] || die "OpenIGTLinkIO: no built VTK — build Slicer (full VTK) or set VTK_DIR"
                  [ -n "${_oi}" ] || die "OpenIGTLinkIO: OpenIGTLink not built — run: build OpenIGTLink"
-                 log "OpenIGTLinkIO: VTK_DIR=${_vtk}  OpenIGTLink_DIR=${_oi}"
+                 log "OpenIGTLinkIO: VTK_DIR=${_vtk}  OpenIGTLink_DIR=${_oi}  (static, like OpenIGTLink)"
+                 # Static, matching OpenIGTLink above. OpenIGTLink's igtlConfigure.h defines
+                 # IGTLCommon_EXPORTS unconditionally on Windows, so a shared igtlioConverter
+                 # that links the static OpenIGTLink re-exports every igtl:: symbol; a static
+                 # PlusLib executable then links those symbols twice (LNK2005 in
+                 # vtkOpenIGTLinkTrackerTest). PlusLib supports a static igtlioConverter.
                  do_overlay OpenIGTLinkIO itk-forest-base "$s" "$b" \
-                   "VTK_DIR=${_vtk}" "OpenIGTLink_DIR=${_oi}" "IGTLIO_USE_GUI=OFF" ;;
+                   "VTK_DIR=${_vtk}" "OpenIGTLink_DIR=${_oi}" "IGTLIO_USE_GUI=OFF" \
+                   "BUILD_SHARED_LIBS=OFF" ;;
     vtkAddon)    local _vtk; _vtk="$(vtk_dir)"
                  [ -n "${_vtk}" ] || die "vtkAddon: no built VTK (vtk-config.cmake) found — build Slicer (full VTK) or set VTK_DIR"
                  log "vtkAddon: VTK_DIR=${_vtk}"
