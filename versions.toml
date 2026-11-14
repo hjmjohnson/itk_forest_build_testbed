@@ -275,9 +275,9 @@ SlicerExecutionModel_GIT_TAG        = "91b921bd5977c3384916ba4b03705d87b26067f7"
 
 [subbuild.BRAINSTools]
 # Consumed via the overridable BRAINSTools_ANTs_GIT_* vars (BRAINSia/BRAINSTools#605).
-# ANTsX/ANTs main @ 2026-10-30; a SHA, not a branch, so an existing EP clone moves.
+# ANTsX/ANTs main @ 2026-11-14; a SHA, not a branch, so an existing EP clone moves.
 ANTs_GIT_REPOSITORY = "https://github.com/ANTsX/ANTs.git"
-ANTs_GIT_TAG        = "dcdaf4212df415b089b09b8b6b0a2560c57af546"
+ANTs_GIT_TAG        = "eb096f0fecc405e063ba14e45dcfc048e204220f"
 
 [subbuild.SlicerANTs]
 # netstim/SlicerANTs defaults its ANTs EP to 8c4e2077 (2024.09.10) -- ~2 years
@@ -288,7 +288,7 @@ ANTs_GIT_TAG        = "dcdaf4212df415b089b09b8b6b0a2560c57af546"
 # closed whitelist; only the environment gets through). Kept in step with
 # subbuild.BRAINSTools above.
 ANTs_GIT_REPOSITORY = "https://github.com/ANTsX/ANTs.git"
-ANTs_GIT_TAG        = "dcdaf4212df415b089b09b8b6b0a2560c57af546"
+ANTs_GIT_TAG        = "eb096f0fecc405e063ba14e45dcfc048e204220f"
 
 [subbuild.BoneTextureExtension]
 # Two ITK remote modules pinned by BoneTextureExtension via
