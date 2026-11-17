@@ -116,7 +116,9 @@ It also lists the two differences a SHA delta hides: **local commits on no
 remote** that one forest's consumers carry and the other's lack, and **ITK
 build options** (`Module_*`/`ITK_*` cache BOOLs) that differ. A forest with a
 built VTK selects the `vtkglue` ITK preset, for example, and a hand-set cache
-value never reaches the manifest.
+value never reaches the manifest. `ITK_DISABLE_VTKGLUE=1` keeps ITK on the
+plain preset even when a VTK exists; use it when the only VTK found is the
+headless BRAINSTools one and ITK's VtkGlue tests cannot use it.
 
 A new forest starts every consumer from upstream, without the local patches an
 older forest needed to build against current ITK. Compare a new ref against an

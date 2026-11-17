@@ -589,7 +589,8 @@ itk_vtk_dir(){
   local d
   # Prefer the dedicated full-rendering+Qt forest VTK (shared by ITK's
   # ITKVtkGlue and all consumers); then a Slicer/override VTK; then the
-  # headless BRAINSTools VTK as a last resort.
+  # headless BRAINSTools VTK as a last resort. ITK_DISABLE_VTKGLUE=1 opts out.
+  [ "${ITK_DISABLE_VTKGLUE:-0}" = 1 ] && return 0
   for d in "${ITK_VTK_DIR:-}" "$(build_dir VTK)" "$(vtk_dir)" \
            "$(build_dir BRAINSTools)/VTK-Release-build"; do
     [ -n "$d" ] && [ -f "${d}/vtk-config.cmake" ] && { echo "$d"; return; }
@@ -1495,6 +1496,9 @@ configure_one(){ require_pixi_toolchain configure
     if [ -n "${_itk_vtk}" ]; then
       itk_preset="itk-forest-itk-v6-vtkglue"
       itk_kvs+=("VTK_DIR=${_itk_vtk}")
+    else
+      # The plain preset leaves it unset, so an ON from an earlier vtkglue configure would persist.
+      itk_kvs+=("Module_ITKVtkGlue=OFF")
     fi
     # ITK_FUTURE_LEGACY_REMOVE=1: build the forest's ITK with the next round of
     # removals, so consumers prove they no longer use APIs or headers ITK 6
