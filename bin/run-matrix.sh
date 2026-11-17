@@ -391,6 +391,19 @@ quarantine_orphaned_wrapping(){
   itk_python_intact || echo "  WARN: itk python package still broken after quarantine"
 }
 
+# True when the last check found orphaned configs and none of them is a module
+# ITK wraps itself (ITK's build has Wrapping/Modules/<name> for each of its own),
+# so they are leftovers from a consumer such as RTK, not a broken ITK build.
+itk_orphans_all_foreign(){
+  local line mod found=1
+  while IFS= read -r line; do
+    mod="${line#orphaned wrapping config: }"; mod="${mod%% *}"
+    [ -d "$(bdir ITK)/Wrapping/Modules/${mod}" ] && return 1
+    found=0
+  done < <(grep '^orphaned wrapping config: ' "${LOGDIR}/itk-python-check${LOG_TAG}.log")
+  return "${found}"
+}
+
 # Does this target's wrapping write into ITK's package?
 _wraps_into_itk(){
   [ "$1" = ITK ] && return 0
@@ -412,11 +425,19 @@ build_target(){
   fi
   local _pybroke=""
   if _wraps_into_itk "${n}" && ! itk_python_intact; then
-    # The detector reports "orphaned wrapping config: ..." lines, not the word
-    # "error"; a message match must never decide whether the failure counts.
-    _pybroke="$(grep -E 'orphaned wrapping config|Error|error' \
-                  "${LOGDIR}/itk-python-check${LOG_TAG}.log" | tail -1)"
-    [ -n "${_pybroke}" ] || _pybroke="itk python package check failed"
+    if [ "${n}" = ITK ] && itk_orphans_all_foreign; then
+      # Score ITK on its own build and run its tests; the consumer that left
+      # these is scored when it builds.
+      echo "NOTE ${n}: consumer wrapping left in ITK's package; moving it aside"
+      quarantine_orphaned_wrapping "${n}"
+    fi
+    if ! itk_python_intact; then
+      # The detector reports "orphaned wrapping config: ..." lines, not the word
+      # "error"; a message match must never decide whether the failure counts.
+      _pybroke="$(grep -E 'orphaned wrapping config|Error|error' \
+                    "${LOGDIR}/itk-python-check${LOG_TAG}.log" | tail -1)"
+      [ -n "${_pybroke}" ] || _pybroke="itk python package check failed"
+    fi
   fi
   if [ -n "${_pybroke}" ]; then
     SUMMARY="${SUMMARY}$(printf 'FAIL  %-20s %s' "${n}" '(broke itk python package)')"$'\n'
