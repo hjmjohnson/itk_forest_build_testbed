@@ -104,8 +104,10 @@ ctest_dir(){
     *)           d="$(bdir "$n")" ;;
   esac
   [ -f "${d}/CTestTestfile.cmake" ] && { echo "${d}"; return; }
+  # The shallowest one is the project's test root; find's order is not depth order,
+  # and a deeper one (SimpleITK-build/Code/Registration) holds only its own subtree.
   find "$(bdir "$n")" -maxdepth 4 -name CTestTestfile.cmake -print 2>/dev/null \
-    | head -1 | xargs -r dirname
+    | awk -F/ '{print NF "\t" $0}' | sort -n | head -1 | cut -f2- | xargs -r dirname
 }
 
 # --- ctest history and REGRESS scoring ---------------------------------------
