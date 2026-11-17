@@ -55,6 +55,7 @@ RUNSLONG_PENDING="${LOGDIR}/.runslong-pending${LOG_TAG}"
 #   SPHINX_RUN_GUI_TESTS=1  also run SphinxExamples that open interactive windows
 #   CTEST_RUNS_LONG_JOBS=N / CTEST_RUNS_LONG_TIMEOUT=S  second pass for RUNS_LONG tests (3, 3600)
 #   CTEST_RUNS_LONG_BACKGROUND=0  run that pass in place instead of niced beside the next builds
+#   CTEST_SKIP_RUNS_LONG=1  skip that pass; score the main pass alone
 #   CTEST_RUNS_LONG_NICE=N  nice level of the background RUNS_LONG pass (10)
 #   ITK_CTEST_KEEP_FOREIGN_WRAPPING=1  run ITK's tests with consumers' wrapping left in its package
 #   CTEST_TARGET_TIMEOUT=S  overall per-target wall-clock cap (default 1800)
@@ -204,6 +205,7 @@ run_ctest(){
     mv -f "${_quar}"/*.py "${_cfg}/" 2>/dev/null
   fi
   [ "${rc}" -eq 124 ] && { echo "T:timeout"; return; }
+  [ "${CTEST_SKIP_RUNS_LONG:-0}" = 1 ] && { ctest_result "$n" "$log" "${_long}"; return; }
   # RUNS_LONG tests run few at a time with a long timeout, so machine load does
   # not turn them into timeouts; by default niced in the background so the
   # downstream builds proceed, and folded in by finish_runslong.
