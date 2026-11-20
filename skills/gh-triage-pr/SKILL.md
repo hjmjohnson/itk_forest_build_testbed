@@ -327,6 +327,23 @@ The minimum template:
 
 ```markdown
 1-3 line summary — what changed + why. Inline links to related PRs/issues.
+Merge danger: two-way door; blast radius: <one word or short phrase>.
+
+<details>
+<summary>Shape of the change</summary>
+
+[Smallest picture that orients the reader: pseudocode, call tree, file
+tree, or a diff sketch of one of those. One, at most two.]
+
+</details>
+
+<details>
+<summary>Evidence</summary>
+
+[Before and after: the exact test or command, trimmed output, and what
+was not tested.]
+
+</details>
 
 <details>
 <summary>Root cause</summary>
@@ -354,7 +371,11 @@ The visible portion above the first `<details>` should be readable in
 under 10 seconds. Anything that requires the reviewer to act on (a
 "this PR is blocked on #X" call-out, a `WIP:` rationale) stays visible;
 anything that's only context for those who want the deep dive gets
-collapsed.
+collapsed. A one-way door (hard-to-revert change) is such a call-out.
+When re-checking the title and body after the final fixups, also check
+that the Evidence block still matches the final commits. Where the
+third-party `pr` skill proposes another layout, the rule's layout wins;
+see its "Precedence over other skills" section.
 
 ## Scripts
 

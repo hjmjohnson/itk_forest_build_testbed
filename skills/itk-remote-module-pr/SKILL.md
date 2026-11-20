@@ -176,12 +176,20 @@ If wrapping is involved, check the build output for CastXML and SWIG errors. Com
 1. Navigate to module directory and set default repo
 2. Determine the default branch: `git symbolic-ref refs/remotes/origin/HEAD | sed 's|refs/remotes/origin/||'`
 3. Ensure current branch is not the default branch
-4. Push branch: `git push -u origin <branch-name>`
-5. Create PR:
+4. Ask the user whether to open this PR; stop unless they say yes. Then
+   push the branch: `git push -u origin <branch-name>`
+5. Write the body to a file per `~/.claude/rules/pr-message-format.md`:
+   a 1-3 line visible summary with the one-line merge-danger note, then
+   `<details>` blocks for the shape of the change and the evidence (the
+   module's `ctest` run and CI status), then the commit list
+   (`git log origin/<default-branch>..HEAD --pretty='- %s'`) in its own
+   `<details>` block, then the HTML-comment provenance block.
+6. Create PR (only after the user explicitly asks for this PR, per
+   `pr-no-unsolicited.md`):
    ```bash
    gh pr create --draft \
      --title "<title>" \
-     --body "$(git log origin/<default-branch>..HEAD --pretty='- %s' | head -20)" \
+     --body-file <body.md> \
      --no-maintainer-edit
    ```
 
