@@ -47,6 +47,31 @@ def main():
     except Exception:
         check("_record_addressed swallows errors", False)
 
+    import argparse
+    import json
+    import tempfile
+
+    def ns(**kw):
+        base = dict(batch=None, comment_id=None, body=None, resolve=False)
+        base.update(kw)
+        return argparse.Namespace(**base)
+
+    single = reply.load_replies(ns(comment_id=7, body="Fixed.", resolve=True))
+    check("single reply becomes a one-item batch",
+          single == [{"comment_id": 7, "body": "Fixed.", "resolve": True}])
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+        json.dump([{"comment_id": "8", "body": "a"}, {"comment_id": 9, "body": "b", "resolve": True}], f)
+    batch = reply.load_replies(ns(batch=f.name))
+    check("batch file parsed, ids as int, resolve defaults False",
+          [(r["comment_id"], r["resolve"]) for r in batch] == [(8, False), (9, True)])
+    for desc, bad in [("empty body rejected", ns(comment_id=1, body="  ")),
+                      ("missing args rejected", ns())]:
+        try:
+            reply.load_replies(bad)
+            check(desc, False)
+        except SystemExit:
+            check(desc, True)
+
     print("----")
     print("ALL PASS" if FAIL == 0 else "SOME FAILED")
     sys.exit(FAIL)
