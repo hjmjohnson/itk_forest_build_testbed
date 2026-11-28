@@ -1841,6 +1841,11 @@ json.dump(d, open(sys.argv[2],"w", encoding="utf-8"), indent=2, sort_keys=True)'
                  while IFS= read -r _kv; do [ -n "${_kv}" ] && _vk_kvs+=("${_kv}"); done <<<"${_pk}"
                  log "VkFFTBackend: VKFFT_BACKEND=${_vk} (1=CUDA 5=Metal 3=OpenCL)"
                  do_overlay VkFFTBackend itk-forest-base "$s" "$b" "${_vk_kvs[@]}" ;;
+    UKFTractography)
+                 # SuperBuild: a defined ITK_DIR makes External_ITK.cmake skip its
+                 # pinned v5.4.2 ITK and hand the forest ITK to the inner build.
+                 do_overlay UKFTractography itk-forest-base "$s" "$b" \
+                   "ITK_DIR=$(itk_dir)" "BUILD_TESTING=ON" ;;
     AlizaMS)     # Qt6 DICOM viewer; bundles its own DICOM lib (mdcm). Needs ITK,
                  # OpenGL, and the forest Qt6 (ALIZA_QT_VERSION selects the major).
                  log "AlizaMS: ITK_DIR=$(itk_dir)  Qt6=${SLICER_QT_PREFIX}"

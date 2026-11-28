@@ -111,6 +111,13 @@ url    = "https://github.com/AlizaMedicalImaging/AlizaMS.git"
 ref    = "origin/master"
 branch = "alizams-itk-downstream"
 
+# SuperBuild: builds its own SlicerExecutionModel, VTK (no rendering), teem,
+# Boost, Eigen, and zlib; only ITK is taken from the forest (ITK_DIR).
+[components.UKFTractography]
+url    = "https://github.com/pnlbwh/ukftractography.git"
+ref    = "origin/master"
+branch = "ukftractography-itk-downstream"
+
 # ----------------------------------------------------------------------------
 # ITK remote modules — built externally against the system ITK under test
 # ----------------------------------------------------------------------------

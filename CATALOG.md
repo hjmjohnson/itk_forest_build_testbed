@@ -23,6 +23,7 @@ a tree to a fixed tag by editing its row in `bin/setup-itk-downstream-testbed.sh
 | Plastimatch | https://gitlab.com/plastimatch/plastimatch | `hjmjohnson/itkv6-support` (fork; ITKv6 fixes) |
 | SimpleITK | https://github.com/SimpleITK/SimpleITK | `master` |
 | AlizaMS | https://github.com/AlizaMedicalImaging/AlizaMS | `master` |
+| UKFTractography | https://github.com/pnlbwh/ukftractography | `master` |
 | OpenIGTLink | https://github.com/openigtlink/OpenIGTLink | `master` |
 | OpenIGTLinkIO | https://github.com/IGSIO/OpenIGTLinkIO | `master` |
 | vtkAddon | https://github.com/Slicer/vtkAddon | `main` |
