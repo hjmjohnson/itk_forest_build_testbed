@@ -400,6 +400,11 @@ ITK_GIT_TAG = "slicer-v5.4.8-2026-10-31-eef984f4982"
 # (the itkFileTools fix is upstream in main).
 ITK_GIT_TAG = "slicer-v6.0.0-2026-11-09-e2efc42ed32"
 
+[scenarios.itk-pr7315.Slicer]
+# ITK#7315 head c77077a6e86 + a forest-local commit restoring the includes the
+# PR removed that ITK itself needs (6250a4ffaec) + itk6 Slicer namespace patch.
+ITK_GIT_TAG = "slicer-v6.0.0-2026-12-04-6250a4ffaec"
+
 # The hjmjohnson/Slicer itk-forest-integration override is retired in both
 # forests (2026-10-31): its BRAINSTools pin bump and Windows build fixes all
 # merged upstream (Slicer #9316, #9367, #9368, #9369, #9370), so Slicer tracks
