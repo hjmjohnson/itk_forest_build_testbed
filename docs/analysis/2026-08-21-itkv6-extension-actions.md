@@ -19,7 +19,7 @@ Repo liveness checked 2026-08-21.
 | PkModeling | needs a PR | repo dead since 2024-04 |
 | T1Mapping | needs a PR | **repo archived** |
 | Chest_Imaging_Platform | needs work | none — repo active |
-| PBNRR | decide: port or retire | abandoned + ITKFEM removed |
+| PBNRR | **retired from the forest (2026-12-06)** | abandoned + ITKFEM removed |
 
 Five of nine already have a fix written. **Three of those need nothing but a
 maintainer to press merge.**
@@ -181,6 +181,11 @@ exactly one release.
 **Action:** recommend retirement from the ExtensionsIndex. Porting an abandoned
 extension onto a module that is itself scheduled for deletion is work with a
 known expiry date.
+
+**Decision (2026-12-06):** retired as a forest concern. PBNRR's code has not
+changed since 2019-06-19, so it is excluded from extension sweeps and carries
+no scenario override. The ITKFEM-remote build fix stays offered upstream
+(aangelos28/PBNRR#8), and its FEM use is recorded on ITK#6511.
 
 ## Cross-cutting
 

@@ -401,9 +401,9 @@ ITK_GIT_TAG = "slicer-v5.4.8-2026-10-31-eef984f4982"
 ITK_GIT_TAG = "slicer-v6.0.0-2026-11-09-e2efc42ed32"
 
 [scenarios.itk-pr7315.Slicer]
-# ITK#7315 head c77077a6e86 + a forest-local commit restoring the includes the
-# PR removed that ITK itself needs (6250a4ffaec) + itk6 Slicer namespace patch.
-ITK_GIT_TAG = "slicer-v6.0.0-2026-12-04-6250a4ffaec"
+# ITK#7315 head 8b2cbdc7204 (includes the fixes for ITK's own uses) + itk6
+# Slicer namespace patch.
+ITK_GIT_TAG = "slicer-v6.0.0-2026-12-05-8b2cbdc7204"
 
 # The hjmjohnson/Slicer itk-forest-integration override is retired in both
 # forests (2026-10-31): its BRAINSTools pin bump and Windows build fixes all
@@ -613,3 +613,37 @@ ref   = "origin/main"
 kind  = "remote"
 heavy = true
 
+
+# Local test wiring for the ITK#7315 extension sweep (2026-12-05); drop once
+# the upstream PRs merge. Branches live in .devlocal/ext-pr/.
+[scenarios.itk-pr7315.extensions.SlicerANTs]
+url      = "/home/johnsonhj/src/itk_forest_build_testbed/.devlocal/ext-pr/SlicerANTs"
+revision = "itk6-compat-bump-ants"
+
+[scenarios.itk-pr7315.extensions.SlicerIGSIO]
+url      = "/home/johnsonhj/src/itk_forest_build_testbed/.devlocal/ext-pr/SlicerIGSIO"
+revision = "comp-gpu-requires-opencl-cpp-header"
+
+[scenarios."itk-release-5.4".extensions.SlicerANTs]
+url      = "/home/johnsonhj/src/itk_forest_build_testbed/.devlocal/ext-pr/SlicerANTs"
+revision = "itk6-compat-bump-ants"
+
+[scenarios."itk-release-5.4".extensions.SlicerIGSIO]
+url      = "/home/johnsonhj/src/itk_forest_build_testbed/.devlocal/ext-pr/SlicerIGSIO"
+revision = "comp-gpu-requires-opencl-cpp-header"
+
+[scenarios.itk-pr7315.extensions.SwissSkullStripper]
+url      = "/home/johnsonhj/src/itk_forest_build_testbed/.devlocal/ext-pr/SwissSkullStripper"
+revision = "comp-itk6-findprogrampath"
+
+[scenarios."itk-release-5.4".extensions.SwissSkullStripper]
+url      = "/home/johnsonhj/src/itk_forest_build_testbed/.devlocal/ext-pr/SwissSkullStripper"
+revision = "comp-itk6-findprogrampath"
+
+[scenarios.itk-pr7315.extensions.PkModeling]
+url      = "/home/johnsonhj/src/itk_forest_build_testbed/.devlocal/ext-pr/PkModeling"
+revision = "comp-itk6-include-cstring"
+
+[scenarios."itk-release-5.4".extensions.PkModeling]
+url      = "/home/johnsonhj/src/itk_forest_build_testbed/.devlocal/ext-pr/PkModeling"
+revision = "comp-itk6-include-cstring"
