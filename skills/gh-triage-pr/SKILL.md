@@ -373,13 +373,16 @@ The minimum template:
 
 ```markdown
 1-3 line summary — what changed + why. Inline links to related PRs/issues.
-Merge danger: two-way door; blast radius: <one word or short phrase>.
+[RARE; omit by default. Only a one-way door or a blast radius wider than
+the title: "Merge danger: one-way door; <why a revert cannot undo it>."]
 
 <details>
 <summary>Shape of the change</summary>
 
-[Smallest picture that orients the reader: pseudocode, call tree, file
-tree, or a diff sketch of one of those. One, at most two.]
+[OPTIONAL; omit by default. Only for a change spanning 3+ files in more
+than one component, or a move/refactor: the smallest picture the diff
+cannot show (call tree, file tree, Mermaid). Never restate code lines
+the diff already shows. See pr-message-format.md.]
 
 </details>
 
