@@ -27,6 +27,7 @@ QT6_DIR=/opt/Qt/6.10/macos pixi run build-Slicer   # one-off override
 | `CCACHE_DIR` | `CCACHE_DIR` | ccache cache dir. |
 | `JOBS` | `JOBS` | Parallel jobs; empty → auto-detect. |
 | `CC` / `CXX` | `CC` / `CXX` | Compilers; empty → auto. |
+| `CMAKE_BIN_DIR` | `PATH` (prepended) | Directory with the `cmake`/`ctest` to use; empty → the pixi env's. macOS default `~/local/apps/cmake/4.5.1/CMake.app/Contents/bin`. |
 | `HEAVY` | `HEAVY` | `1` includes CUDA/Java/wasm remotes. |
 
 ### Forest naming (a convention, not a rule)

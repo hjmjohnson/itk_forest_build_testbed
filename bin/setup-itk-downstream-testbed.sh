@@ -98,6 +98,10 @@ if [ ! -f "${CONFIG_SH}" ] && command -v "${FOREST_PYTHON}" >/dev/null 2>&1; the
 fi
 # shellcheck disable=SC1090
 [ -f "${CONFIG_SH}" ] && . "${CONFIG_SH}"
+if [ -n "${CMAKE_BIN_DIR:-}" ]; then
+  [ -x "${CMAKE_BIN_DIR}/cmake" ] || { echo "[err] CMAKE_BIN_DIR has no cmake: ${CMAKE_BIN_DIR}" >&2; exit 1; }
+  export PATH="$(upath "${CMAKE_BIN_DIR}"):${PATH}"
+fi
 
 SRC_ROOT="$(npath "${SRC_ROOT:-${HOME}/src}")"
 # Central FULL clones of every forest repo (never shallow). Each build_forest

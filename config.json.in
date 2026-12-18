@@ -68,6 +68,14 @@
     "required": false
   },
 
+  "CMAKE_BIN_DIR": {
+    "doc": "Directory holding the cmake and ctest every build uses; it goes first on PATH. Empty => the pixi env's cmake.",
+    "candidates": [],
+    "verify": "cmake",
+    "required": false,
+    "macos": { "candidates": ["${HOME}/local/apps/cmake/4.5.1/CMake.app/Contents/bin"] }
+  },
+
   "HEAVY": {
     "doc": "1 to include CUDA/Java/wasm remote modules.",
     "value": "0",
