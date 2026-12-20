@@ -79,7 +79,8 @@ autosquash, force-push, CI fixes. **`gh-review-pr`** is for other people's
 PRs and never changes code. The two split the work without overlap:
 
 - **gh-review-pr owns review judgement**: the `/code-review max` run on
-  Opus 5.5 (`claude-opus-5-5`), how to run it (axis sub-agents with
+  Opus 5.5 (`claude-opus-5-5`) or a better model (Fable 5.2, Mythos 5.2),
+  how to run it (axis sub-agents with
   `model: "opus"`, prior-findings ledger), and the max-review gate that
   must pass on the current head before Greptile is requested and before
   the PR leaves draft. Follow its "Running the max review on Opus 5.5"
@@ -415,6 +416,10 @@ related_files: <paths and line numbers>
 post_merge_action: <what the user should do next>
 -->
 ```
+
+On ITK, its remote modules, and ITK-Incubator, omit the HTML provenance
+comment (ITK's `Documentation/AI/prose-budget.md`; see
+`pr-message-format.md`, "Project policy wins").
 
 The visible portion above the first `<details>` should be readable in
 under 10 seconds. Anything that requires the reviewer to act on (a
