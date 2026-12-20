@@ -254,7 +254,6 @@ on new code or modules that were added after the original pass.
 | Rule | PR | Commit message prefix |
 |------|----|-----------------------|
 | `performance-noexcept-swap` | #5066 | `STYLE: performance-noexcept-swap clang-tidy` |
-| `performance-avoid-endl` | #5063 | `STYLE: performance-avoid-endl clang-tidy recommendation` |
 | `performance-unnecessary-copy-initialization` | (rule file exists) | `PERF: Allow compiler to choose best way to construct a copy` |
 | `performance-for-range-copy` | (rule file exists) | (avoid copies in range-for) |
 
@@ -288,6 +287,7 @@ These checks have been evaluated and rejected for ITK. Do not apply them.
 | `readability-redundant-declaration` | **BROKEN.** False positives on ITK forward declarations. | `order_suggestions_rules.txt` |
 | `cppcoreguidelines-init-variables` | **HIDES REAL PROBLEMS.** Masks uninitialized-variable bugs by inserting zero-init that suppresses compiler warnings without fixing the logic. | `order_suggestions_rules.txt` |
 | `modernize-avoid-c-arrays` | **Impractical.** ITK's template infrastructure uses C arrays extensively in low-level image buffers and fixed-size coordinate arrays. The 53 MB error log (`avoid-c-arrays.logger`) demonstrates the scale of false positives. | Empirical testing |
+| `performance-avoid-endl` | **Rejected by the ITK community (2026-12-18):** too much code churn for a near-zero performance benefit. A 2026-12-18 survey found 15,411 fixes in 1,748 files. #5063 landed earlier; do not apply it again. | Hans Johnson, 2026-12-18 |
 
 ## Not-Easy Rules (Require Manual Review)
 
@@ -297,7 +297,174 @@ These rules work but produce changes that need careful human review before mergi
 |------|---------------|
 | `bugprone-implicit-widening-of-multiplication-result` | Requires understanding numeric intent; false positives in image dimension arithmetic |
 | `misc-include-cleaner` | May remove includes that are transitively needed; breaks builds on some platforms |
-| `performance-avoid-endl` | Safe in most cases, but `endl` is intentional in some flush-sensitive I/O paths |
+
+## Quarterly Sweep (goal, stated 2026-12-19)
+
+Target trigger: "it's time for the quarterly clang-tidy fixups, help me do
+them". By then the codebase should be nearly clean, so each quarter produces
+very few changes: a small set of small PRs that fix ITK-approved checks that
+crept back in since the last sweep.
+
+How the sweep should run:
+1. Survey only the approved checks (the tables above, minus rejected ones),
+   on current upstream `main`, sharded across the Slurm nodes.
+2. For each approved check with at least one fix, apply it through its
+   filter from the Adaptation Log, one worktree and one commit per check.
+3. Build with tests and run the full `ctest`; keep only checks that pass.
+4. Open one draft PR per check on InsightSoftwareConsortium/ITK, one at a
+   time, each after local verification and the user's go-ahead.
+5. Skip checks whose count is zero; report the counts and any new check
+   clang-tidy gained since the last sweep as candidates, never as approved.
+
+To make this work, each worked check needs: its filter written down in the
+Adaptation Log, its count after the last sweep, and its PR number. The
+pipeline scripts currently live in `~/clangtidy-incubator/bin/` on cortex and
+should move into this skill's directory once the approved set is settled.
+
+## ITK Adaptation Log (intent and filters per check)
+
+Raw clang-tidy output is wider than what ITK accepts. For each check worked
+through the incubator sweep, record the intent and the filter that makes the
+output safe, so the same filter applies to downstream projects (BRAINSTools,
+Slicer, CTK, ANTs). Add one entry per check as it is worked.
+
+Pipeline (2026-12-18): survey every check that has fixes in one pass per
+translation unit with `--export-fixes`, count fixes per check, then apply one
+check's replacements through a filter into its own worktree, commit, build with
+tests, and run the full `ctest`. Scripts: `~/clangtidy-incubator/bin/` on
+cortex (`ct_node_setup.sh`, `ct_survey_shard.sh`, `ct_aggregate.py`,
+`ct_apply_check.py`, `ct_check_job.sh`). Pitfalls: compile_commands from gcc
+carries flags clang rejects, so about 4% of translation units fail to parse;
+checks newer than the installed clang-tidy are skipped.
+
+### misc-use-internal-linkage
+
+- **Intent:** shrink exported symbols from the libraries, the Python/SWIG
+  interfaces, and the test executables, by making functions and variables
+  that no other file uses `static`.
+- **Why raw output is unsafe:** 1,902 fixes in 1,465 files, and about 75% would
+  break the build or the ABI. Test entry points (`int itkFooTest(int, char *[])`)
+  are declared `extern` only in the CMake-generated test driver, so clang-tidy
+  never sees the second use.
+- **Filter:** skip any name declared `extern int NAME(int, char*[])` in a
+  generated `*Driver.cxx`; skip `operator<<`/`operator>>` (found by ADL from
+  header templates); skip member-function definitions (`Class::Method`); skip
+  `*Register__Private` (called from generated code in another file).
+- **Header-name filter:** clang-tidy also flags functions that a public header
+  declares (`itkStringConvert.cxx`, `itkRawImageIOUtilities.cxx`); applying
+  `static` there fails with "declared extern and later static". Skip any name
+  that appears as a token in any `.h`/`.hxx` under `Modules/` (46 hits).
+- **Result (incubator `main` 4afe3bf4cc7):** after all filters, 224 files and
+  about 400 lines, almost all file-local helpers in test files plus 17 in
+  `src/`. Release build with tests, then `ctest`: 5,100 of 5,100 tests passed.
+- **Mechanics in a bare automation clone:** ITK's hooks demand
+  `Utilities/SetupForDevelopment.sh`, which is interactive and edits remotes.
+  Instead set `hooks.SetupForDevelopment` (the `SetupForDevelopment_VERSION`
+  in that script), `hooks.KWStyle.conf=Utilities/KWStyle/ITK.kws.xml`, and
+  `hooks.KWStyle.overwriteRulesConf=Utilities/KWStyle/ITKOverwrite.txt` in the
+  clone's git config, then `pre-commit run --all-files` passes. Run
+  `git reset --hard HEAD`, not `git checkout -- .`, to clear a worktree whose
+  index holds earlier staged edits.
+- **`_EXPORT` outcome (incubator, 2026-12-19):** 37 hits. 35 are
+  `*Register__Private` hooks that generated code calls from another file: keep
+  them exported. `ci_equal` in `itkSmapsFileParser.cxx` is used only in its
+  own file: drop `_EXPORT` and make it `static` by hand (the macro was wrong
+  there). `CrossProduct(CovariantVector<int, 3> &, ...)` is a header mismatch
+  (the header declares a by-value first parameter): a separate bug, not a
+  linkage fix. The five `operator>>` overloads in `itkSmapsFileParser.cxx` are
+  declared in the public header and stay.
+- **Rule for `_EXPORT` hits:** grep headers and generated registration code
+  for the name. No declaration anywhere and a single definition means the macro
+  is wrong: replace `X_EXPORT` with `static`. Any declaration means public
+  API: leave it.
+
+### modernize-use-equals-default
+
+- **Intent:** replace empty `{}` special member bodies with `= default`.
+- **Why raw output is unsafe:** clang-tidy 22 also rewrites constructors that
+  have an initializer list into `: m_X() = default;`, which is invalid C++
+  (12 of 13 survey hits in the 2026-12-18 sweep; the build failed with
+  "expected '{' before '='").
+- **Filter:** skip a hit when the line before the `{}` starts with `:` or `,`
+  (ITK formatting puts each initializer on its own line). Do not test for
+  braces in the preceding text; brace-initialized members break that test.
+- **Result:** 1 valid site (`ChainCodePath::ChainCodePath`) at `4afe3bf4cc7`.
+
+### readability-isolate-declaration
+
+- **Intent:** one variable per declaration.
+- **Filter:** none needed. 5 files at `4afe3bf4cc7`; build and `ctest` clean
+  (ITK PR 7406).
+
+### readability-static-accessed-through-instance
+
+- **Intent:** call static member functions as `Class::Fn()`, not `obj->Fn()`.
+- **Why raw output is unsafe:** inside class templates clang-tidy prints the
+  class with unnamed template parameters, e.g.
+  `itk::ImageSource<type-parameter-0-0>::`, which is not valid C++. 27 of 65
+  replacements at `4afe3bf4cc7` had this form, and every one replaces the
+  bare text `this->`.
+- **Filter:** where the original text is `this->` and the replacement
+  contains `type-parameter-` or a template argument list, write `Self::`
+  (ITK classes define `Self`). Drop any other replacement that still contains
+  `type-parameter-`. Applies to every check, not only this one.
+- **Result:** 30 files; build and `ctest` verified (see PR list below).
+
+### performance-trivially-destructible
+
+- **Intent:** make plain classes trivially destructible with an inline
+  `= default` destructor.
+- **Filter:** skip classes with a virtual destructor (`~X() override;`). ITK
+  keeps those out of line so the vtable has a key function; an inline default
+  re-emits the vtable in every translation unit and grows the libraries (see
+  ITK issue 6000). At `4afe3bf4cc7` that left only `RealTimeStamp`;
+  `MultipleValuedCostFunction` was reverted.
+
+### performance-move-const-arg, performance-for-range-copy, performance-inefficient-vector-operation
+
+- **Filter:** none needed at `4afe3bf4cc7` (5, 1, and 6 files). Inserted
+  `reserve()` calls need clang-format to restore indentation, which the
+  pre-commit gate does.
+- **Lessons from review (ITK PRs 7410, 7411, 7413):**
+  - `performance-move-const-arg` fires for three reasons (const argument,
+    trivially copyable type, result bound to a const reference). Look up the
+    moved type before writing the rationale; at `4afe3bf4cc7` all five sites
+    were function pointers, not const objects, so the commit is `STYLE:`.
+  - Remove an include left unused by a removed `std::move` (`<utility>`).
+  - The survey build has `Module_ITKTBB` off, so `itkTBBMultiThreader.cxx`
+    is never analyzed. Check sibling files by hand and verify with
+    `ct_tbb_verify.sh`.
+  - `performance-trivially-destructible` leaves the destructor's comment
+    behind in the `.cxx`; delete it. The change removes an exported symbol,
+    so add a migration record.
+  - When `reserve()` repeats the loop bound, name the count once.
+
+### performance-unnecessary-copy-initialization
+
+- **Intent:** bind a `const &` where a local is a read-only copy of an
+  object that outlives it.
+- **Filter (by hand; 45 files generated, 33 kept at `4afe3bf4cc7`):**
+  - Revert tests that copy on purpose to test copy construction or
+    reference counts (`itkLightObjectTest.cxx`, the tube spatial-object
+    tests, exception copy tests, `itkOptimizerParametersTest.cxx`,
+    `itkImageIteratorsGTest.cxx`, `itkReflectiveImageRegionIteratorGTest.cxx`).
+    The fix-it deletes the copy or turns it into a reference.
+  - Revert `itkImageRandomNonRepeatingIteratorWithIndex.h`: the fix-it
+    deletes `RandomPermutation copy(other);` although the next line uses
+    `copy` (copy-and-swap).
+  - Revert `itkProcessObject.cxx`: the key is copied on purpose because
+    the argument can be destroyed during the call (the comment says so).
+  - Revert any site where the source is changed after the read, such as
+    `itkVideoSource.hxx` (the requested temporal region is reset by the
+    superclass call that follows).
+  - For every `x = obj->GetSomeRegion()` site, read the rest of the
+    function for a later `Set...` on the same object before keeping it.
+
+### readability-redundant-casting
+
+- **Intent:** remove casts to the expression's own type.
+- **Filter:** none needed. 7 files at `4afe3bf4cc7`; build and `ctest` clean
+  (ITK PR 7407).
 
 ## Candidate Rules (Awaiting Evaluation)
 
@@ -382,3 +549,12 @@ clang-tidy rules:
   After onboarding, Serena's context optimizer automatically disables
   its own file-search tools that would duplicate Claude Code's built-in
   features, avoiding conflicts and redundant work.
+
+## Cluster pipeline scripts
+
+`scripts/cortex/` holds the Slurm pipeline used for the 2026-12 sweep on
+`cortex.ecn.uiowa.edu` (installed there as
+`/home/johnsonhj/clangtidy-incubator/bin`): survey shards, per-check fix
+application (`ct_apply_check.py`), and build-and-test verification
+(`ct_verify_branch.sh`, `ct_tbb_verify.sh`). Paths inside them are
+specific to that host.
